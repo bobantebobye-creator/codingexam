@@ -23,7 +23,7 @@ function StudentDashboard({ onSelectExam }) {
           return;
         }
 
-        setExams(data);
+        setExams(data.exams || []);
       } catch (err) {
         setError("Server error");
       } finally {
@@ -33,13 +33,6 @@ function StudentDashboard({ onSelectExam }) {
 
     fetchExams();
   }, []);
-
-  const getStatus = (start, end) => {
-    const now = new Date();
-    if (now < new Date(start)) return "Upcoming";
-    if (now > new Date(end)) return "Ended";
-    return "Ongoing";
-  };
 
   return (
     <div className="min-h-screen bg-slate-100 p-6">
@@ -53,41 +46,28 @@ function StudentDashboard({ onSelectExam }) {
       {loading && <p className="mt-6">Loading exams...</p>}
       {error && <p className="mt-6 text-red-500">{error}</p>}
 
+      {!loading && !error && exams.length === 0 && (
+        <div className="mt-6 bg-white p-8 rounded-xl shadow text-center">
+          <p className="text-gray-600">No exams available at this time</p>
+        </div>
+      )}
+
       <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {exams.map((exam) => {
-          const status = getStatus(exam.start_time, exam.end_time);
+        {exams.map((exam) => (
+          <div
+            key={exam.id}
+            onClick={() => onSelectExam(exam.id)}
+            className="cursor-pointer bg-white p-6 rounded-xl shadow hover:shadow-lg transition"
+          >
+            <h2 className="text-lg font-semibold text-slate-800">
+              {exam.title}
+            </h2>
 
-          return (
-            <div
-              key={exam.id}
-              onClick={() => onSelectExam(exam.id)}
-              className="cursor-pointer bg-white p-6 rounded-xl shadow hover:shadow-lg transition"
-            >
-              <h2 className="text-lg font-semibold text-slate-800">
-                {exam.title}
-              </h2>
-
-              <p className="text-sm text-slate-500 mt-2">
-                Start: {new Date(exam.start_time).toLocaleString()}
-              </p>
-              <p className="text-sm text-slate-500">
-                End: {new Date(exam.end_time).toLocaleString()}
-              </p>
-
-              <span
-                className={`inline-block mt-4 px-3 py-1 text-sm rounded-full ${
-                  status === "Ongoing"
-                    ? "bg-green-100 text-green-700"
-                    : status === "Upcoming"
-                    ? "bg-blue-100 text-blue-700"
-                    : "bg-red-100 text-red-700"
-                }`}
-              >
-                {status}
-              </span>
-            </div>
-          );
-        })}
+            <button className="mt-4 w-full bg-green-600 text-white py-2 px-4 rounded-lg hover:bg-green-700 transition">
+              Start Exam
+            </button>
+          </div>
+        ))}
       </div>
     </div>
   );

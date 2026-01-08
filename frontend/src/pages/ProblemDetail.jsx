@@ -15,8 +15,6 @@ function ProblemDetail({ problemId, onBack }) {
   const [result, setResult] = useState(null);
   const [submitError, setSubmitError] = useState("");
 
-  const [violations, setViolations] = useState(0);
-
   // ---------------- FETCH PROBLEM ----------------
   useEffect(() => {
     const fetchProblem = async () => {
@@ -50,59 +48,6 @@ function ProblemDetail({ problemId, onBack }) {
 
     fetchProblem();
   }, [problemId]);
-
-  // ---------------- ANTI CHEAT ----------------
-  const handleViolation = (reason) => {
-    setViolations((prev) => {
-      const count = prev + 1;
-
-      alert(`⚠️ Anti-Cheat Warning (${count}/2)\nReason: ${reason}`);
-
-      if (count >= 2) {
-        alert("❌ Multiple violations detected. Auto-submitting code.");
-        handleSubmit(true);
-      }
-
-      return count;
-    });
-  };
-
-  // Fullscreen enforcement
-  useEffect(() => {
-    const enterFullscreen = () => {
-      if (!document.fullscreenElement) {
-        document.documentElement.requestFullscreen().catch(() => {});
-      }
-    };
-
-    enterFullscreen();
-
-    const onFullscreenChange = () => {
-      if (!document.fullscreenElement) {
-        handleViolation("Exited fullscreen");
-      }
-    };
-
-    document.addEventListener("fullscreenchange", onFullscreenChange);
-    return () =>
-      document.removeEventListener("fullscreenchange", onFullscreenChange);
-  }, []);
-
-  // Tab / window switch detection
-  useEffect(() => {
-    const onVisibilityChange = () => {
-      if (document.hidden) {
-        handleViolation("Tab or window switched");
-      }
-    };
-
-    document.addEventListener("visibilitychange", onVisibilityChange);
-    return () =>
-      document.removeEventListener(
-        "visibilitychange",
-        onVisibilityChange
-      );
-  }, []);
 
   // ---------------- SUBMIT CODE ----------------
   const handleSubmit = async (auto = false) => {
@@ -156,10 +101,6 @@ function ProblemDetail({ problemId, onBack }) {
       >
         ← Back to Problems
       </button>
-
-      <div className="mb-4 text-sm text-red-600">
-        Anti-Cheat Violations: {violations}/2
-      </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* LEFT */}

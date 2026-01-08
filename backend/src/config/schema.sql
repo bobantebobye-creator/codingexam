@@ -54,3 +54,39 @@ CREATE TABLE IF NOT EXISTS submissions (
   auto_submitted BOOLEAN DEFAULT false,
   submitted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+
+-- Exam Results table
+CREATE TABLE IF NOT EXISTS exam_results (
+  id SERIAL PRIMARY KEY,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  total_score DECIMAL(5,2) NOT NULL DEFAULT 0,
+  auto_submitted BOOLEAN NOT NULL DEFAULT FALSE,
+  submitted_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  UNIQUE(exam_id, student_id)
+);
+
+-- Exam Attempts table (for lock/unlock functionality)
+CREATE TABLE IF NOT EXISTS exam_attempts (
+  id SERIAL PRIMARY KEY,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  is_locked BOOLEAN NOT NULL DEFAULT FALSE,
+  locked_at TIMESTAMP,
+  unlocked_by INTEGER REFERENCES admins(id),
+  unlock_reason TEXT,
+  unlocked_at TIMESTAMP,
+  UNIQUE(exam_id, student_id)
+);
+
+-- Violations table
+CREATE TABLE IF NOT EXISTS violations (
+  id SERIAL PRIMARY KEY,
+  exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE,
+  student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE,
+  violation_type VARCHAR(50) NOT NULL,
+  detected_at TIMESTAMP NOT NULL DEFAULT NOW()
+);
+
+-- Index for performance on violations
+CREATE INDEX IF NOT EXISTS idx_violations_student_exam ON violations(student_id, exam_id);

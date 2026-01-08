@@ -41,21 +41,47 @@ function ExamSession({ examId, onExit }) {
   }, [examEnded]);
 
   // ================= VIOLATIONS =================
-  const registerViolation = (reason) => {
-    setViolations((prev) => {
-      const count = prev + 1;
+  const registerViolation = async (reason) => {
+    const newCount = violations + 1;
+    setViolations(newCount);
 
-      alert(`⚠️ Violation ${count}/2\nReason: ${reason}`);
+    // Determine violation type
+    const violationType = reason.includes("fullscreen")
+      ? "FULLSCREEN_EXIT"
+      : "TAB_SWITCH";
 
-      if (count >= 2) {
+    // Send violation to backend immediately
+    try {
+      const token = localStorage.getItem("studentToken");
+      const response = await fetch(
+        `http://localhost:5000/api/student/exams/${examId}/violations`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ violation_type: violationType }),
+        }
+      );
+
+      const data = await response.json();
+
+      alert(`⚠️ Violation ${data.violation_count}/2\nReason: ${reason}`);
+
+      if (data.should_auto_submit) {
         autoSubmitExam();
-      } else {
-        // allow student to re-enter fullscreen ONCE
-        setTimeout(requestFullscreen, 500);
       }
+    } catch (error) {
+      console.error("Failed to record violation:", error);
+      // Still show local alert even if backend fails
+      alert(`⚠️ Violation ${newCount}/2\nReason: ${reason}`);
 
-      return count;
-    });
+      // Local fallback for auto-submit
+      if (newCount >= 2) {
+        autoSubmitExam();
+      }
+    }
   };
 
   // ================= SUBMIT EXAM =================
